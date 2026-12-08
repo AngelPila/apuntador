@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Apuntador</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22/><path d=%22M20 40h60M20 60h40%22 stroke=%22%23e0402a%22 stroke-width=%228%22/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+  <!-- Inicio -->
+  <main id="inicio" class="vista">
+    <div class="inicio-caja">
+      <h1>Apuntador</h1>
+      <p class="sub">Una persona lee. La otra decide qué aparece en pantalla.</p>
+
+      <button id="btn-guiar" class="grande">Voy a guiar</button>
+
+      <form id="form-unirse" class="unirse">
+        <label for="codigo">Voy a leer — código de sala</label>
+        <div class="fila">
+          <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+          <button type="submit" class="grande">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Lectora -->
+  <main id="lectora" class="vista oculto">
+    <div id="aviso" class="aviso oculto"></div>
+    <div id="estado-lectora" class="estado-lectora">Conectando…</div>
+    <div id="marco" class="marco">
+      <div id="guia" class="guia"></div>
+      <div id="texto" class="texto"></div>
+    </div>
+  </main>
+
+  <!-- Guía -->
+  <main id="guiar" class="vista oculto">
+    <header class="barra">
+      <strong>Apuntador</strong>
+      <div class="sala">
+        Sala <span id="sala-codigo" class="codigo">····</span>
+        <button id="btn-copiar" class="chico">Copiar enlace</button>
+      </div>
+      <span id="estado-guia" class="punto">Esperando a quien lee</span>
+    </header>
+
+    <div class="paneles">
+      <!-- Lista de textos -->
+      <section class="panel lista-panel">
+        <div class="panel-cab">
+          <h2>Textos</h2>
+          <div>
+            <label class="chico boton-archivo">Importar .txt<input id="archivo" type="file" accept=".txt,.md,text/plain" multiple hidden></label>
+            <button id="btn-nuevo" class="chico">+ Nuevo</button>
+          </div>
+        </div>
+        <ol id="lista" class="lista"></ol>
+        <p id="lista-vacia" class="vacio">Todavía no hay textos. Crea uno o importa archivos .txt.</p>
+      </section>
+
+      <!-- Editor y en vivo -->
+      <section class="panel editor-panel">
+        <div class="panel-cab">
+          <input id="titulo" class="titulo" placeholder="Título">
+          <label class="interruptor"><input id="en-vivo" type="checkbox"> Enviar mientras escribo</label>
+        </div>
+        <textarea id="editor" placeholder="Escribe o pega el texto aquí…"></textarea>
+        <div class="acciones">
+          <button id="btn-mostrar" class="grande primario">Mostrar a quien lee</button>
+          <button id="btn-siguiente" class="grande">Siguiente texto ↓</button>
+        </div>
+      </section>
+
+      <!-- Controles -->
+      <section class="panel controles-panel">
+        <h2>En pantalla</h2>
+        <p id="al-aire" class="al-aire">Nada todavía</p>
+        <div class="progreso"><div id="progreso-barra"></div></div>
+
+        <button id="btn-play" class="grande primario">▶ Avanzar</button>
+
+        <div class="fila botones-mover">
+          <button id="btn-arriba" title="Subir un poco">▲</button>
+          <button id="btn-abajo" title="Bajar un poco">▼</button>
+          <button id="btn-inicio" title="Volver al inicio">⤒ Inicio</button>
+        </div>
+
+        <label><span>Velocidad · <b id="vel-num"></b></span>
+          <input id="velocidad" type="range" min="1" max="20" value="6">
+        </label>
+        <label><span>Tamaño de letra · <b id="tam-num"></b></span>
+          <input id="tamano" type="range" min="28" max="120" value="56">
+        </label>
+        <label class="interruptor"><input id="espejo" type="checkbox"> Espejo (para vidrio de teleprompter)</label>
+
+        <h2>Aviso rápido</h2>
+        <div class="avisos-rapidos">
+          <button data-aviso="Más lento">Más lento</button>
+          <button data-aviso="Más rápido">Más rápido</button>
+          <button data-aviso="Pausa">Pausa</button>
+          <button data-aviso="Sonríe 🙂">Sonríe</button>
+          <button data-aviso="Mira a cámara">Mira a cámara</button>
+          <button data-aviso="Quedan 30 s">Quedan 30 s</button>
+        </div>
+        <form id="form-aviso" class="fila">
+          <input id="aviso-texto" placeholder="Otro aviso…">
+          <button type="submit">Enviar</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast oculto"></div>
+  <script src="app.js"></script>
+</body>
+</html>
