@@ -72,8 +72,8 @@ function iniciarLectora(codigo) {
 
   setInterval(() => {
     const m = maxPos();
-    enviar({ type: 'progreso', p: m ? pos / m : 0, playing });
-  }, 400);
+    enviar({ type: 'progreso', p: m ? pos / m : 0, playing, pos, w: marco.clientWidth, h: marco.clientHeight });
+  }, 200);
 
   function enviar(msg) { if (conn && conn.open) conn.send(msg); }
 
@@ -213,6 +213,9 @@ function iniciarGuia() {
   function recibir(msg) {
     if (msg.type === 'progreso') {
       $('#progreso-barra').style.width = Math.round(msg.p * 100) + '%';
+      if (msg.w && msg.h) { pantalla = { w: msg.w, h: msg.h }; }
+      posLectora = msg.pos || 0;
+      pintarPrevia();
     } else if (msg.type === 'fin') {
       estado.playing = false; pintarControles();
       toast('Terminó el texto');
@@ -318,6 +321,25 @@ function iniciarGuia() {
     guardar(); pintarLista(); pintarControles();
   };
 
+  // Vista previa: copia a escala de la pantalla de quien lee
+  let pantalla = { w: 1280, h: 720 }, posLectora = 0;
+  const previa = $('#previa'), previaTexto = $('#previa-texto');
+  function pintarPrevia() {
+    const t = buscar(alAireId);
+    if (previaTexto.textContent !== (t ? t.cuerpo : '')) previaTexto.textContent = t ? t.cuerpo : '';
+    previa.classList.toggle('vacia', !t);
+    // Cabe en el ancho del panel y en 40% del alto de la ventana (lectora en celular = vertical)
+    const anchoMax = previa.parentElement.clientWidth - 32, altoMax = innerHeight * 0.4;
+    const escala = Math.min(anchoMax / pantalla.w, altoMax / pantalla.h);
+    previa.style.width = pantalla.w * escala + 'px';
+    previa.style.height = pantalla.h * escala + 'px';
+    previaTexto.style.width = pantalla.w + 'px';
+    previaTexto.style.padding = `0 ${pantalla.w * 0.06}px`;
+    previaTexto.style.fontSize = estado.tamano + 'px';
+    previaTexto.style.transform = `scale(${escala}) translateY(${pantalla.h * 0.33 - posLectora}px)`;
+  }
+  window.addEventListener('resize', pintarPrevia);
+
   function mostrar(t, reiniciar) {
     if (!t) return;
     const cambio = alAireId !== t.id;
@@ -326,6 +348,7 @@ function iniciarGuia() {
     if (cambio || reiniciar) {
       estado.playing = false;
       $('#progreso-barra').style.width = '0';
+      posLectora = 0;
       enviarEstado();
       pintarLista();
     }
@@ -344,6 +367,7 @@ function iniciarGuia() {
 
   /* Controles */
   function pintarControles() {
+    pintarPrevia();
     $('#btn-play').textContent = estado.playing ? '❚❚ Detener' : '▶ Avanzar';
     $('#vel-num').textContent = estado.velocidad;
     $('#tam-num').textContent = estado.tamano + ' px';

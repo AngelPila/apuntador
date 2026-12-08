@@ -158,3 +158,19 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: 
   .lista .mini { display: none; }
   .lista li:hover .mini { display: inline-block; }
 }
+
+/* Vista previa de lo que ve quien lee */
+.previa {
+  position: relative; background: #000; border-radius: 10px; overflow: hidden;
+  align-self: center; flex-shrink: 0;
+}
+.previa-texto {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  color: #fff; font-weight: 600; line-height: 1.35;
+  white-space: pre-wrap; overflow-wrap: anywhere; transition: transform .2s linear;
+}
+.previa-guia { position: absolute; left: 0; right: 0; top: 33%; border-top: 1px solid rgba(224, 64, 42, .7); }
+.previa-nada { position: absolute; inset: 0; display: none; place-items: center; color: #777; font-size: .85rem; }
+.previa.vacia .previa-nada { display: grid; }
+.previa.vacia .previa-guia { display: none; }
+.botones-mover button { white-space: nowrap; padding-left: .4rem; padding-right: .4rem; }
