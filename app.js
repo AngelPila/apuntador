@@ -275,7 +275,16 @@ function iniciarGuia() {
   };
   $('#archivo').onchange = async (e) => {
     for (const f of e.target.files) {
-      textos.push({ id: uid(), titulo: f.name.replace(/\.(txt|md)$/i, ''), cuerpo: await f.text() });
+      const contenido = await f.text();
+      if (/\.json$/i.test(f.name)) {
+        try {
+          const datos = JSON.parse(contenido);
+          const arr = Array.isArray(datos) ? datos : datos.textos || [];
+          arr.forEach((t) => textos.push({ id: uid(), titulo: String(t.titulo || 'Sin título'), cuerpo: String(t.cuerpo || '') }));
+        } catch (_) { toast('No pude leer ' + f.name); }
+      } else {
+        textos.push({ id: uid(), titulo: f.name.replace(/\.(txt|md)$/i, ''), cuerpo: contenido });
+      }
     }
     if (!editandoId && textos.length) editandoId = textos[0].id;
     e.target.value = '';
