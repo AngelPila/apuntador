@@ -135,6 +135,7 @@ function iniciarLectora(codigo) {
   }
   function abrirConexion() {
     if (!peer.open || (conn && conn.open)) return;
+    if (conn) { conn.removeAllListeners?.(); conn.close(); }
     conn = peer.connect(PREFIJO + codigo, { reliable: true });
     conn.on('open', () => { estado.textContent = 'Sala ' + codigo; });
     conn.on('data', recibir);
@@ -162,6 +163,7 @@ function iniciarGuia() {
   let alAireId = null;
   const estado = { playing: false, velocidad: 6, tamano: 56, espejo: false };
   const lectores = new Set();
+  let principal = null;
 
   const guardar = () => localStorage.setItem(GUARDADO, JSON.stringify(textos));
   const buscar = (id) => textos.find((t) => t.id === id);
@@ -177,15 +179,17 @@ function iniciarGuia() {
     });
     peer.on('connection', (c) => {
       c.on('open', () => {
+        c.visto = Date.now();
         lectores.add(c);
+        principal = c;
         actualizarEstado();
         const t = buscar(alAireId);
         if (t) c.send({ type: 'texto', id: t.id, cuerpo: t.cuerpo, reiniciar: false });
         c.send({ type: 'estado', ...estado });
         toast('Se conectó quien lee');
       });
-      c.on('data', recibir);
-      c.on('close', () => { lectores.delete(c); actualizarEstado(); });
+      c.on('data', (msg) => { c.visto = Date.now(); recibir(msg, c); });
+      c.on('close', () => quitarLectora(c));
     });
     peer.on('disconnected', () => peer.reconnect());
     peer.on('error', (err) => {
@@ -201,6 +205,18 @@ function iniciarGuia() {
   }
   abrirSala();
 
+  function quitarLectora(c) {
+    if (!lectores.delete(c)) return;
+    if (principal === c) principal = [...lectores].pop() || null;
+    actualizarEstado();
+  }
+  // Una pantalla de lectura que se cerró no siempre avisa: si no manda nada en 3 s, se da por desconectada
+  setInterval(() => {
+    lectores.forEach((c) => {
+      if (Date.now() - c.visto > 3000) { quitarLectora(c); try { c.close(); } catch (_) {} }
+    });
+  }, 1000);
+
   function actualizarEstado() {
     const el = $('#estado-guia');
     const n = lectores.size;
@@ -210,8 +226,9 @@ function iniciarGuia() {
   function enviar(msg) { lectores.forEach((c) => c.open && c.send(msg)); }
   function enviarEstado() { enviar({ type: 'estado', ...estado }); pintarControles(); }
 
-  function recibir(msg) {
+  function recibir(msg, c) {
     if (msg.type === 'progreso') {
+      if (c !== principal) return;
       $('#progreso-barra').style.width = Math.round(msg.p * 100) + '%';
       if (msg.w && msg.h) { pantalla = { w: msg.w, h: msg.h }; }
       posLectora = msg.pos || 0;
@@ -336,7 +353,8 @@ function iniciarGuia() {
     previaTexto.style.width = pantalla.w + 'px';
     previaTexto.style.padding = `0 ${pantalla.w * 0.06}px`;
     previaTexto.style.fontSize = estado.tamano + 'px';
-    previaTexto.style.transform = `scale(${escala}) translateY(${pantalla.h * 0.33 - posLectora}px)`;
+    $('#previa-escala').style.transform = `scale(${escala})`;
+    previaTexto.style.transform = `translateY(${pantalla.h * 0.33 - posLectora}px)`;
   }
   window.addEventListener('resize', pintarPrevia);
 

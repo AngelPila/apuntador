@@ -164,8 +164,9 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: 
   position: relative; background: #000; border-radius: 10px; overflow: hidden;
   align-self: center; flex-shrink: 0;
 }
+.previa-escala { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .previa-texto {
-  position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  position: absolute; left: 0; top: 0;
   color: #fff; font-weight: 600; line-height: 1.35;
   white-space: pre-wrap; overflow-wrap: anywhere; transition: transform .2s linear;
 }
